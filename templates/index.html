@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Abstract Background Lights -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header animate-fade-in">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3b82f6" />
+                                <stop offset="1" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="app-title">BigQuery Release Pulse</h1>
+                    <p class="app-subtitle">Track, filter, and share Google BigQuery's latest updates</p>
+                </div>
+            </div>
+            
+            <div class="header-status">
+                <span id="cache-badge" class="status-badge">Checking...</span>
+                <span id="last-updated-text" class="status-text">Checking for updates...</span>
+            </div>
+        </header>
+
+        <!-- Controls Toolbar -->
+        <section class="controls-toolbar animate-slide-up">
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search release notes (e.g. Gemini, SQL, export)..." autocomplete="off">
+            </div>
+
+            <div class="actions-group">
+                <!-- Filter Select (Dropdown style on mobile, chips on desktop) -->
+                <div class="filter-chips" id="type-filters">
+                    <button class="chip active" data-type="all">All Updates</button>
+                    <button class="chip" data-type="Feature">Features</button>
+                    <button class="chip" data-type="Change">Changes</button>
+                    <button class="chip" data-type="Deprecation">Deprecations</button>
+                    <button class="chip" data-type="Resolved">Resolved</button>
+                    <button class="chip" data-type="Issue">Issues</button>
+                </div>
+
+                <button id="refresh-btn" class="btn btn-primary btn-refresh" title="Force Refresh Release Notes">
+                    <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Content (Releases List) -->
+        <main class="releases-view animate-fade-in-delayed">
+            <!-- Loading Skeleton -->
+            <div id="loading-container" class="releases-grid">
+                <!-- Skeletons will be injected here via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <h3>No Release Notes Found</h3>
+                <p>Try refining your search terms or selecting a different update type.</p>
+            </div>
+
+            <!-- Notes Grid -->
+            <div id="releases-grid" class="releases-grid hidden">
+                <!-- Dynamically populated card components -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer animate-fade-in-delayed">
+            <p>&copy; 2026 BigQuery Release Pulse. All product names, logos, and brands are property of their respective owners.</p>
+        </footer>
+    </div>
+
+    <!-- Glassmorphic Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-content glass animate-scale-in">
+            <div class="modal-header">
+                <div class="modal-header-title">
+                    <svg class="x-logo" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <h2>Compose Tweet</h2>
+                </div>
+                <button id="close-modal-btn" class="btn-close" aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="original-source-preview">
+                    <span id="modal-update-type" class="badge">Feature</span>
+                    <span id="modal-update-date" class="date-label">June 15, 2026</span>
+                    <p id="modal-update-preview-text" class="preview-text">Source note preview...</p>
+                </div>
+
+                <div class="tweet-editor-wrapper">
+                    <label for="tweet-textarea" class="field-label">Your Tweet</label>
+                    <textarea id="tweet-textarea" rows="5" placeholder="Share your thoughts..."></textarea>
+                    
+                    <div class="tweet-editor-footer">
+                        <button id="optimize-tweet-btn" class="btn btn-secondary btn-sm" title="Shorten text to fit within X character limit automatically">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path>
+                            </svg>
+                            Auto-Optimize Length
+                        </button>
+                        <div class="character-counter">
+                            <span id="char-count">0</span>/280
+                        </div>
+                    </div>
+                </div>
+
+                <div id="char-warning" class="warning-alert hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Your text exceeds Twitter's 280-character limit!</span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="share-tweet-btn" class="btn btn-primary btn-tweet-action">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Post to X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
